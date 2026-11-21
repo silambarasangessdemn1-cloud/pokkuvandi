@@ -1154,6 +1154,7 @@ if (!empty($prof_id)) {
 </script>
 <?php } ?>
 
+<?php
 $about_q = mysqli_query($config, "SELECT * FROM cms LIMIT 1");
 $del_content = ($about_q && mysqli_num_rows($about_q) > 0) ? mysqli_fetch_assoc($about_q) : [];
 
