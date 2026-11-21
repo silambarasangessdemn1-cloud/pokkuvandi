@@ -859,27 +859,57 @@ $(document).ready(function() {
 });
 
 $(document).ready(function () {
-    $(".change-password").click(function () {
-        var customerId = $(this).data("id");
-        var customerMail = $(this).data("email");
+    $(".change-password").off("click").on("click", function () {
+        var $btn = $(this);
+        var customerId = $btn.data("id");
+        var customerMail = $btn.data("email");
+
+        if (!customerMail) {
+            alert("No email address registered for this customer.");
+            return;
+        }
 
         // Show confirmation dialog
         var confirmSend = confirm("Do you want to send a password reset link to: " + customerMail + "?");
 
         if (confirmSend) {
+            // Disable button and show sending state to prevent duplicate submissions
+            $btn.prop("disabled", true).html('<i class="fas fa-spinner fa-spin"></i> Sending...');
+
             $.ajax({
                 url: "../../App/forgetpassword.php",
                 type: "POST",
+                dataType: "json",
                 data: {
                     customerId: customerId,
                     lee_mobile_number: customerMail,
                     login_submit: 1
                 },
                 success: function (response) {
-                    alert("Mail sent successfully to " + customerMail);
+                    if (response && response.status === 'success') {
+                        alert(response.message || ("Mail sent successfully to " + customerMail));
+                    } else if (response && response.message) {
+                        alert(response.message);
+                    } else {
+                        alert("Mail sent successfully to " + customerMail);
+                    }
                 },
-                error: function () {
+                error: function (xhr) {
+                    // Try to parse json from response text if error status
+                    try {
+                        var res = JSON.parse(xhr.responseText);
+                        if (res && res.message) {
+                            alert(res.message);
+                            return;
+                        }
+                    } catch(e) {}
                     alert("An error occurred. Please try again.");
+                },
+                complete: function () {
+                    // Re-enable button after 5 seconds to prevent spam clicks
+                    setTimeout(function () {
+                        $btn.prop("disabled", false).html('<i class="fas fa-key"></i> Send Reset Link');
+                    }, 5000);
                 }
             });
         }

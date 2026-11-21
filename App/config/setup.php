@@ -35,6 +35,13 @@ mysqli_set_charset($config, 'utf8mb4');
    if ($chk_ctype && mysqli_num_rows($chk_ctype) == 0) {
        mysqli_query($config, "ALTER TABLE `customer_master` ADD COLUMN `customer_type` VARCHAR(50) NOT NULL DEFAULT 'customer'");
    }
+
+   // Auto-add reset token columns to customer_master table for secure password reset
+   $chk_token = mysqli_query($config, "SHOW COLUMNS FROM `customer_master` LIKE 'reset_token'");
+   if ($chk_token && mysqli_num_rows($chk_token) == 0) {
+       mysqli_query($config, "ALTER TABLE `customer_master` ADD COLUMN `reset_token` VARCHAR(64) NULL DEFAULT NULL");
+       mysqli_query($config, "ALTER TABLE `customer_master` ADD COLUMN `reset_token_created_at` DATETIME NULL DEFAULT NULL");
+   }
  }
 
 error_reporting(0);

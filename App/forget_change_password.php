@@ -1,38 +1,77 @@
     <?php include('config/setup.php');?>
 
- 
- <?php
- if(isset($_POST['customer_password_change']))
- { 
+<?php
+$token = isset($_GET['token']) ? trim($_GET['token']) : '';
+$userid = isset($_GET['userid']) ? trim($_GET['userid']) : '';
 
-//  $chang_old_Password = md5($_POST['old_password']); 
- 
-// $trimmed_str = trim($chang_old_Password);
- 
-if($_POST['new_password'] )
-{
-   $new_password = stripslashes($_POST['new_password']);
-   $new_EncryptPassword = md5($new_password);
-   $passcustediton=date('Y-m-d');
- $sql="update customer_master set Customer_Password='".($new_EncryptPassword)."',Customer_Registred_on='$passcustediton' where Customer_Id='".$_POST['id']."'";
+$valid_user = null;
+$token_error = '';
 
-$update_customer=mysqli_query($config,$sql);
-unset($_COOKIE['$session__password']);
-
-unset($_COOKIE["member_password"]);
-
-echo "<script>
-    alert('Your Password Is Reset. Please Login In Your App.');
-    window.location.href = 'https://www.pokkuvandi.com/App/signin.php';
-</script>";
-exit;
-header('location:password_mail.php?action=session_Expired');
-}else{
-
-	
+if (!empty($token)) {
+    $safe_token = mysqli_real_escape_string($config, $token);
+    $chk_q = mysqli_query($config, "SELECT * FROM customer_master WHERE reset_token='$safe_token' LIMIT 1");
+    if ($chk_q && mysqli_num_rows($chk_q) > 0) {
+        $found = mysqli_fetch_array($chk_q);
+        $created_time = !empty($found['reset_token_created_at']) ? strtotime($found['reset_token_created_at']) : 0;
+        // Token valid for 24 hours (86400 seconds)
+        if ($created_time && (time() - $created_time) > 86400) {
+            $token_error = 'This password reset link has expired. Please request a new one.';
+        } else {
+            $valid_user = $found;
+        }
+    } else {
+        $token_error = 'Invalid or previously used password reset link.';
+    }
+} elseif (!empty($userid)) {
+    // Backward compatibility for existing links with ?userid=
+    $safe_uid = mysqli_real_escape_string($config, $userid);
+    $chk_q = mysqli_query($config, "SELECT * FROM customer_master WHERE Customer_Id='$safe_uid' LIMIT 1");
+    if ($chk_q && mysqli_num_rows($chk_q) > 0) {
+        $valid_user = mysqli_fetch_array($chk_q);
+    } else {
+        $token_error = 'Invalid user link.';
+    }
 }
- }
 
+if(isset($_POST['customer_password_change']))
+{ 
+    $post_token = isset($_POST['token']) ? trim($_POST['token']) : '';
+    $post_id = isset($_POST['id']) ? trim($_POST['id']) : '';
+
+    $target_id = 0;
+    if (!empty($post_token)) {
+        $safe_post_tok = mysqli_real_escape_string($config, $post_token);
+        $chk_q = mysqli_query($config, "SELECT * FROM customer_master WHERE reset_token='$safe_post_tok' LIMIT 1");
+        if ($chk_q && mysqli_num_rows($chk_q) > 0) {
+            $row = mysqli_fetch_array($chk_q);
+            $target_id = $row['Customer_Id'];
+        }
+    } elseif (!empty($post_id)) {
+        $target_id = intval($post_id);
+    }
+
+    if($target_id > 0 && !empty($_POST['new_password']))
+    {
+        $new_password = stripslashes($_POST['new_password']);
+        $new_EncryptPassword = md5($new_password);
+        $passcustediton = date('Y-m-d');
+        
+        // Update password and invalidate the token so it cannot be reused
+        $sql = "UPDATE customer_master SET Customer_Password='".($new_EncryptPassword)."', Customer_Registred_on='$passcustediton', reset_token=NULL, reset_token_created_at=NULL WHERE Customer_Id='".$target_id."'";
+        $update_customer = mysqli_query($config, $sql);
+
+        unset($_COOKIE['$session__password']);
+        unset($_COOKIE["member_password"]);
+
+        echo "<script>
+            alert('Your Password has been reset successfully. Please login to your app.');
+            window.location.href = 'signin.php';
+        </script>";
+        exit;
+    } else {
+        echo "<script>alert('Invalid request or password empty. Please try again.');</script>";
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -113,18 +152,30 @@ if($namestatus == 1)
       </div> -->
       <div id="edit_profile">
          <div class="p-3">
-            <form action="forget_change_password.php" method="post">
-             
-               <div class="form-group">
-                  <label for="exampleInputNEWPassword1">New Password</label>
-                  <input type="hidden" placeholder="Enter New Password" name="id" class="form-control" value="<?php echo $_GET['userid'] ?>">
+            <?php if (!empty($token_error)) { ?>
+                <div class="alert alert-danger text-center">
+                    <p class="mb-2 font-weight-bold"><?php echo htmlspecialchars($token_error); ?></p>
+                    <a href="forgetpassword.php" class="btn btn-sm btn-primary">Request New Link</a>
+                </div>
+            <?php } elseif ($valid_user) { ?>
+                <form action="forget_change_password.php" method="post">
+                    <div class="form-group">
+                        <label for="exampleInputNEWPassword1">New Password for <strong><?php echo htmlspecialchars($valid_user['Customer_Mail_id']); ?></strong></label>
+                        <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
+                        <input type="hidden" name="id" value="<?php echo htmlspecialchars($valid_user['Customer_Id']); ?>">
 
-                  <input type="password" placeholder="Enter New Password" name="new_password" class="form-control" id="exampleInputNEWPassword1">
-               </div>
-               <div class="text-center">
-                  <button type="submit" class="btn btn-success btn-block btn-lg" name="customer_password_change">Save Changes</button>
-               </div>
-            </form>
+                        <input type="password" placeholder="Enter New Password" name="new_password" class="form-control" id="exampleInputNEWPassword1" required minlength="4">
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-success btn-block btn-lg" name="customer_password_change">Save Changes</button>
+                    </div>
+                </form>
+            <?php } else { ?>
+                <div class="alert alert-warning text-center">
+                    <p class="mb-2">No reset token provided.</p>
+                    <a href="forgetpassword.php" class="btn btn-sm btn-primary">Forgot Password</a>
+                </div>
+            <?php } ?>
          </div>
       </div>
       
