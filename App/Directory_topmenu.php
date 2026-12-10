@@ -192,9 +192,9 @@ $del=mysqli_fetch_object($about);
 // Logged-in customer ID
  // or your session/customer ID variable
  
-// Only fetch pending count if user is logged in
+// Only fetch pending count if user is logged in as driver
 $pending_count = 0;
-if ($session_id) {
+if ($session_id && $active_role === 'driver') {
     $driver_note_sql = "
         SELECT COUNT(DISTINCT o.id) as pending_count
         FROM orders o
@@ -213,10 +213,10 @@ if ($session_id) {
     }
 }
 
-// Check activation popup for create_post - show popup once when post status becomes active
+// Check activation popup for create_post - show popup once when post status becomes active (driver only)
 $show_activation_popup = false;
 $activation_post_id = null;
-if ($session_id) {
+if ($session_id && $active_role === 'driver') {
     // First check if column exists, if not create it
     $check_column = "SHOW COLUMNS FROM create_post LIKE 'activation_popup_shown'";
     $column_result = mysqli_query($config, $check_column);
@@ -243,8 +243,8 @@ if ($session_id) {
 }
 ?>
 <div class="d-flex align-items-center">
-    <!-- Pending Orders Notification -->
-    <?php if ($session_id) { // Only show for logged-in users ?>
+    <!-- Pending Orders Notification (Driver only) -->
+    <?php if ($session_id && $active_role === 'driver') { ?>
     <a href="driver_noti_page.php" class="text-decoration-none bg-white p-2 rounded shadow-sm d-flex align-items-center mr-2">
         <i class="text-dark icofont-notification"></i>
         <span class="badge badge-danger1 p-1 ml-1 small">
@@ -253,8 +253,8 @@ if ($session_id) {
     </a>
     <?php } ?>
 
-    <!-- Call Notifications -->
-    <?php if ($session_id) { // Only show for logged-in users ?>
+    <!-- Call Notifications (Driver only) -->
+    <?php if ($session_id && $active_role === 'driver') { ?>
     <a href="call_noti_page.php" class="text-decoration-none bg-white p-2 rounded shadow-sm d-flex align-items-center">
         <i class="text-dark icofont-notification"></i>
         <span class="badge badge-danger p-1 ml-1 small">
@@ -288,9 +288,9 @@ $notif_sql = "
 $notif_result = mysqli_query($config, $notif_sql);
 $notif_count = ($notif_result) ? mysqli_num_rows($notif_result) : 0;
 
-// Also fetch unread PARTICULAR messages sent directly to this driver/user to open automatically as a modal
+// Also fetch unread PARTICULAR messages sent directly to this driver to open automatically as a modal
 $particular_notifs = array();
-if ($session_id) {
+if ($session_id && $active_role === 'driver') {
     $p_notif_sql = "
         SELECT * FROM comman_notification_messages
         WHERE status = 1
@@ -508,6 +508,7 @@ if ($session_id) {
             <?php
 if ($session_id) {
 
+    date_default_timezone_set('Asia/Kolkata');
     $current_Date = date('Y-m-d');
     $expired_count = 0;
     $pending_payment_count = 0;
@@ -529,23 +530,26 @@ if ($session_id) {
     // Loop through posts to check expiry and renewal reminder
     while ($post = mysqli_fetch_object($post_result)) {
         $exp_date = $post->expiry_date;
+        if (empty($exp_date) || $exp_date === '0000-00-00') {
+            continue;
+        }
         $package_days = 10;
 
         // Calculate 10 days before expiry date
         $exp_reminder_date = date("Y-m-d", strtotime($exp_date . " -$package_days days"));
 
-        // Check if this post is expired
-        if ($current_Date >= $exp_date) {
+        // Check if this post is expired (strictly past expiry_date)
+        if ($current_Date > $exp_date) {
             $expired_count++;
         }
-        // Check if post is expiring within 10 days (renewal reminder)
-        elseif ($current_Date >= $exp_reminder_date && $current_Date < $exp_date) {
+        // Check if post is expiring within 10 days (including today)
+        elseif ($current_Date >= $exp_reminder_date && $current_Date <= $exp_date) {
             $renewal_reminder_count++;
         }
     }
 
-    // Display buttons in a flex container for better mobile layout
-    // Payment Pending - show for all users
+    // Display driver-only dashboard & post buttons only when active role is driver
+    if ($active_role === 'driver') {
     if ($pending_payment_count > 0) {
         ?>
         <div class="d-flex flex-column flex-sm-row ml-auto" style="max-width: 100%; gap: 10px;">
@@ -605,6 +609,7 @@ if ($session_id) {
             </a>
         </div>
         <?php
+    }
     }
 }
 ?>
@@ -698,7 +703,8 @@ padding-top: 2%;
       
       // Check user type and show/hide driver-related buttons
       function checkUserTypeAndShowButtons() {
-        var userType = localStorage.getItem('user_type');
+        var sessionRole = '<?php echo ($active_role === "driver" || $active_role === "customer") ? $active_role : ""; ?>';
+        var userType = sessionRole || localStorage.getItem('user_type');
         var pendingCount = <?php echo $pending_count; ?>;
         
         console.log('User Type:', userType);
@@ -1144,9 +1150,10 @@ function playNotificationSound() {
     }
 }
 
-// Check for pending orders and show SweetAlert (only once per order count)
+// Check for pending orders and show SweetAlert (only once per order count, driver only)
 $(document).ready(function() {
-    <?php if ($session_id && $pending_count > 0) { ?>
+    <?php if ($session_id && $active_role === 'driver' && $pending_count > 0) { ?>
+    if (localStorage.getItem('user_type') === 'driver') {
     var pendingCount = <?= $pending_count ?>;
     var storageKey = 'pending_order_alert_' + pendingCount + '_<?= $session_id ?>';
     var lastShownCount = localStorage.getItem('last_pending_count_<?= $session_id ?>');
@@ -1198,6 +1205,7 @@ $(document).ready(function() {
                 // The alert won't show again for this order count
             }
         });
+    }
     }
     <?php } ?>
 });

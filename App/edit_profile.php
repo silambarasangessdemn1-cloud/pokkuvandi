@@ -2,11 +2,19 @@
  <?php include('session.php');?>
  
  <?php
+ $profile_error = '';
  if(isset($_POST['custom_profile_edit']))
  { 
 $custediton=date('Y-m-d');
-$update_customer=mysqli_query($config,"update customer_master set Customer_Name='".$_POST['up_customer_Name']."',Customer_Phone_No='".$_POST['up_customer_mobile_no']."',Customer_Mail_id='".$_POST['up_customer_mail']."',Customer_Registred_on='$custediton',Customer_Address='".$_POST['address']."',Customer_Fathername='".$_POST['father_name']."',Customer_DOB='".$_POST['dob']."',Add_city='".$_POST['Add_city']."',Add_area='".$_POST['Add_area']."',state_id='".$_POST['Add_state']."'    where Customer_Id='$session_id'");
- header("Refresh:0");
+$raw_mail = isset($_POST['up_customer_mail']) ? trim($_POST['up_customer_mail']) : '';
+$safe_mail = mysqli_real_escape_string($config, $raw_mail);
+$dup_mail_q = mysqli_query($config, "SELECT Customer_Id FROM customer_master WHERE LOWER(TRIM(Customer_Mail_id)) = LOWER('$safe_mail') AND Customer_Id != '$session_id' LIMIT 1");
+if ($raw_mail !== '' && $dup_mail_q && mysqli_num_rows($dup_mail_q) > 0) {
+    $profile_error = "This Email ID is already registered with another account.";
+} else {
+    $update_customer=mysqli_query($config,"update customer_master set Customer_Name='".$_POST['up_customer_Name']."',Customer_Phone_No='".$_POST['up_customer_mobile_no']."',Customer_Mail_id='$safe_mail',Customer_Registred_on='$custediton',Customer_Address='".$_POST['address']."',Customer_Fathername='".$_POST['father_name']."',Customer_DOB='".$_POST['dob']."',Add_city='".$_POST['Add_city']."',Add_area='".$_POST['Add_area']."',state_id='".$_POST['Add_state']."'    where Customer_Id='$session_id'");
+    header("Refresh:0");
+}
 
  }
 
@@ -125,6 +133,9 @@ if($logstatus == 1)
             <p class="small text-muted m-0"><?php echo $session__mail; ?></p>
          </div>
          <div class="p-3">
+            <?php if (!empty($profile_error)) { ?>
+            <div class="alert alert-danger" role="alert"><?php echo htmlspecialchars($profile_error); ?></div>
+            <?php } ?>
             <form action="edit_profile.php" method="post">
 
             <?php 

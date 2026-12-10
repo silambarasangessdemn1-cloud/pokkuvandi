@@ -51,6 +51,7 @@ if (!isset($_SESSION['member_id'])) {
   $session__password = null;
   $session__wallet = null;
   $c_memeber_id = 0;
+  $active_role = null;
 } else {
   $prof_id = $_SESSION['member_id'];
 
@@ -65,6 +66,24 @@ if (!isset($_SESSION['member_id'])) {
     $session__phone=$s1['Customer_Phone_No'];
     $session__password=$s1['Customer_Password'];
     $session__wallet=$s1['Customer_Wallet'];
+
+    if (isset($_GET['selected_role']) && in_array($_GET['selected_role'], ['driver', 'customer'], true)) {
+      $_SESSION['user_role'] = $_GET['selected_role'];
+    } elseif (isset($_GET['from_driver']) && $_GET['from_driver'] === '1' && !isset($_SESSION['user_role'])) {
+      $_SESSION['user_role'] = 'driver';
+    }
+
+    if (isset($_SESSION['user_role']) && in_array($_SESSION['user_role'], ['driver', 'customer'], true)) {
+      $active_role = $_SESSION['user_role'];
+    } else {
+      $active_role = (isset($s1['customer_type']) && $s1['customer_type'] === 'driver') ? 'driver' : 'customer';
+      if ($active_role !== 'driver') {
+        $chk_post_role = mysqli_query($config, "SELECT post_id FROM create_post WHERE customer_id='$prof_id' LIMIT 1");
+        if ($chk_post_role && mysqli_num_rows($chk_post_role) > 0) {
+          $active_role = 'driver';
+        }
+      }
+    }
 
     $memb_session=mysqli_query($config,"SELECT * FROM `membership_list` INNER JOIN membership ON membership_list.membership_plan_id=membership.mid where  user_id='$prof_id' ");
 

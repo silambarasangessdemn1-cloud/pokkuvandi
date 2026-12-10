@@ -7,7 +7,15 @@ if(isset($_POST['lee_account_registration']))
     echo "leee";
     if($_POST['Lee_Customer_password']== $_POST['Lee_Customer_confirm_password'])
     {
-   $check=mysqli_query($config,"select * from customer_master where Customer_Phone_No='".$_POST['Lee_Customer_phonenumber']."'");
+   $raw_email = isset($_POST['Lee_Customer_email']) ? trim($_POST['Lee_Customer_email']) : '';
+   $safe_email = mysqli_real_escape_string($config, $raw_email);
+   $email_check = mysqli_query($config, "SELECT Customer_Id FROM customer_master WHERE LOWER(TRIM(Customer_Mail_id)) = LOWER('$safe_email') LIMIT 1");
+   if ($raw_email === '' || ($email_check && mysqli_num_rows($email_check) > 0)) {
+       header('location:signup.php?error=email_exists');
+       exit;
+   }
+
+   $check=mysqli_query($config,"select * from customer_master where Customer_Phone_No='".mysqli_real_escape_string($config, $_POST['Lee_Customer_phonenumber'])."'");
    $regcheck= mysqli_num_rows($check);
     if(!$regcheck)
     {       
@@ -46,6 +54,7 @@ if(isset($_POST['lee_account_registration']))
                  {
                      
                      $_SESSION["member_id"] = $user["Customer_Id"];
+                     $_SESSION["user_role"] = $customer_type;
                  }
                 }
 
@@ -60,7 +69,8 @@ if(isset($_POST['lee_account_registration']))
     }
 else{
     
-    echo "Error";
+    header('location:signup.php?error=phone_exists');
+    exit;
     
 }
 

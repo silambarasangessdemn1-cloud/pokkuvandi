@@ -24,7 +24,7 @@ if (!is_dir($thumbDir)) {
 }
 
 // Build WHERE clause - matching create_post.php
-$expiredFilter = isset($_GET['expired']) && $_GET['expired'] == 1 ? "AND create_post.expiry_date < NOW()" : "";
+$expiredFilter = isset($_GET['expired']) && $_GET['expired'] == 1 ? "AND create_post.expiry_date < CURDATE()" : "";
 
 $paymentFilter = "";
 if (isset($_GET['payment_status']) && !empty($_GET['payment_status'])) {

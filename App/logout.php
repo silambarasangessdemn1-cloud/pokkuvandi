@@ -17,8 +17,25 @@ if (isset($_COOKIE[session_name()])) {
 // Destroy the session
 session_destroy();
 
-// Redirect to login/home page
-header("Location: Directory.php");
+// Clear client-side role storage and redirect to home page
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="refresh" content="0;url=Directory.php">
+    <script>
+        try {
+            localStorage.removeItem('user_type');
+            sessionStorage.removeItem('show_driver_popup_now');
+            sessionStorage.removeItem('app_vehicle_msg_shown');
+        } catch (e) {}
+        window.location.replace('Directory.php');
+    </script>
+</head>
+<body></body>
+</html>
+<?php
 exit();
 
 

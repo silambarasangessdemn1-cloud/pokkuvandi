@@ -18,8 +18,9 @@
         </li>
       
 
+        <?php if ($active_role !== 'customer') { ?>
         <li >
-            <a href="#" id="driverMenu" style="display: none;"> <i class="icofont-ui-user mr-2"></i> Driver</a>
+            <a href="#" id="driverMenu" style="display: <?php echo ($active_role === 'driver') ? 'block' : 'none'; ?>;"> <i class="icofont-ui-user mr-2"></i> Driver</a>
             <ul>
             <?php 
             // Get counts for driver
@@ -90,11 +91,13 @@
                 <!-- <li><a href="my_address.php">My Address</a></li> -->
             </ul>
         </li>
+        <?php } ?>
       
 
       
+        <?php if ($active_role !== 'driver') { ?>
         <li>
-            <a href="#" id="customerMenu" style="display: none;"><i class="icofont-ui-user mr-2"></i> Customer</a>
+            <a href="#" id="customerMenu" style="display: <?php echo ($active_role === 'customer') ? 'block' : 'none'; ?>;"><i class="icofont-ui-user mr-2"></i> Customer</a>
             <ul>
         <?php 
         // Get counts for customer
@@ -143,15 +146,21 @@
         </li>
     </ul>
       </li>
+      <?php } ?>
 
       <script>
-    const userType = localStorage.getItem('user_type');
-  
+    const sessionRole = '<?php echo ($active_role === "driver" || $active_role === "customer") ? $active_role : ""; ?>';
+    const userType = sessionRole || localStorage.getItem('user_type');
+    if (sessionRole) {
+        localStorage.setItem('user_type', sessionRole);
+    }
 
-    if (userType === 'customer') {
-        document.getElementById('customerMenu').style.display = 'block';
-    } else if (userType === 'driver') {
-        document.getElementById('driverMenu').style.display = 'block';
+    const customerMenuEl = document.getElementById('customerMenu');
+    const driverMenuEl = document.getElementById('driverMenu');
+    if (userType === 'customer' && customerMenuEl) {
+        customerMenuEl.style.display = 'block';
+    } else if (userType === 'driver' && driverMenuEl) {
+        driverMenuEl.style.display = 'block';
     }
 </script>
 

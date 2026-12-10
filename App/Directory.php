@@ -304,7 +304,9 @@ if($namestatus == 1)
 
          <!-- body -->
 
-<?php if($session_id !='') { ?>
+<?php
+$macate_post = null;
+if($session_id !='' && $active_role === 'driver') { ?>
 
 <?php 
 date_default_timezone_set('Asia/Kolkata');
@@ -360,7 +362,7 @@ if ($macate_post) {
 
 
 <?php 
- if($macate_post!='')
+ if($macate_post != '' && $active_role === 'driver')
  {
  
 ?>
@@ -1129,28 +1131,9 @@ $( document ).ready(function() {
 
 
 
-<?php
-$is_driver_user = false;
-if (!empty($prof_id)) {
-    $chk_driver = mysqli_query($config, "SELECT post_id FROM create_post WHERE customer_id='$prof_id' LIMIT 1");
-    if ($chk_driver && mysqli_num_rows($chk_driver) > 0) {
-        $is_driver_user = true;
-    } else {
-        $chk_type = mysqli_query($config, "SELECT customer_type FROM customer_master WHERE Customer_Id='$prof_id' LIMIT 1");
-        if ($chk_type && mysqli_num_rows($chk_type) > 0) {
-            $row_type = mysqli_fetch_assoc($chk_type);
-            if (isset($row_type['customer_type']) && $row_type['customer_type'] === 'driver') {
-                $is_driver_user = true;
-            }
-        }
-    }
-}
-?>
-<?php if ($is_driver_user) { ?>
+<?php if (!empty($prof_id) && ($active_role === 'driver' || $active_role === 'customer')) { ?>
 <script>
-    if (localStorage.getItem('user_type') !== 'driver') {
-        localStorage.setItem('user_type', 'driver');
-    }
+    localStorage.setItem('user_type', '<?php echo $active_role; ?>');
 </script>
 <?php } ?>
 
@@ -1198,7 +1181,7 @@ $driver_hash = md5($driver_content);
 </div>
 <?php } ?>
 
-<?php if($show_driver_popup) { ?>
+<?php if($show_driver_popup && $active_role === 'driver') { ?>
 <div class="modal fade" id="driverContentPopupModal" tabindex="-1" role="dialog" aria-labelledby="driverContentPopupModalLabel" aria-hidden="true" style="z-index: 9999;">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content" style="border: none; border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); overflow: hidden;">
@@ -1355,10 +1338,13 @@ $("#enq_city").change(function(){
 
         $(document).ready(function() {
             var urlParams = new URLSearchParams(window.location.search);
-            var isFromDriverSelection = (urlParams.get('from_driver') === '1') || (sessionStorage.getItem('show_driver_popup_now') === 'true');
-            if (isFromDriverSelection) {
+            var isDriverRole = <?php echo ($active_role === 'driver') ? 'true' : 'false'; ?>;
+            var isFromDriverSelection = isDriverRole && ((urlParams.get('from_driver') === '1') || (sessionStorage.getItem('show_driver_popup_now') === 'true'));
+            if (isFromDriverSelection || !isDriverRole) {
                 sessionStorage.removeItem('show_driver_popup_now');
-                sessionStorage.removeItem('app_vehicle_msg_shown');
+                if (isFromDriverSelection) {
+                    sessionStorage.removeItem('app_vehicle_msg_shown');
+                }
             }
 
             var sessionAdminKey = 'app_admin_msg_shown_' + '<?php echo $all_users_hash; ?>';

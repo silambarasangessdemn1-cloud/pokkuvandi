@@ -273,6 +273,7 @@ if (isset($_POST['login_submit'])) {
 // }
    else {
        $_SESSION["member_id"] = $user_both["Customer_Id"];
+       unset($_SESSION["user_role"]);
        $visit_on = date("Y-m-d");
 
        mysqli_query($config, "INSERT INTO visiting_history(visting_date, customer_id) VALUES('$visit_on', '".$user_both["Customer_Id"]."')");
@@ -409,7 +410,7 @@ else {
             localStorage.setItem('user_type', 'driver');
             sessionStorage.setItem('show_driver_popup_now', 'true');
             sessionStorage.removeItem('app_vehicle_msg_shown');
-            window.location.href = 'Directory.php?from_driver=1';
+            window.location.href = 'Directory.php?from_driver=1&selected_role=driver';
             return;
         <?php } ?>
 
@@ -427,12 +428,12 @@ else {
                     localStorage.setItem('user_type', 'driver');
                     sessionStorage.setItem('show_driver_popup_now', 'true');
                     sessionStorage.removeItem('app_vehicle_msg_shown');
-                    window.location.href = 'Directory.php?from_driver=1';
+                    window.location.href = 'Directory.php?from_driver=1&selected_role=driver';
                 } else {
                     localStorage.setItem('user_type', 'customer');
                     sessionStorage.removeItem('show_driver_popup_now');
                     sessionStorage.setItem('app_vehicle_msg_shown', 'true');
-                    window.location.href = 'Directory.php';
+                    window.location.href = 'Directory.php?selected_role=customer';
                 }
             });
         }

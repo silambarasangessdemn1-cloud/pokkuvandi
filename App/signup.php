@@ -262,6 +262,14 @@ Please Enter Valid OTP!
                           Please Select District and City
             </div>
                                                                      
+              <?php } elseif($_GET['error'] == 'email_exists') { ?>
+            <div class="alert alert-danger" role="alert">
+                          Email ID is already registered. Please use a different email address.
+            </div>
+              <?php } elseif($_GET['error'] == 'phone_exists') { ?>
+            <div class="alert alert-danger" role="alert">
+                          Phone Number is already registered.
+            </div>
               <?php } 
  
 		   
@@ -456,6 +464,7 @@ Please Enter Valid OTP!
                <div class="form-group">
                   <label for="exampleInputEmail1">Email <span style="color: red;">*</span></label>
                   <input placeholder="Enter Email" type="email" name="Lee_Customer_email" class="form-control" id="exampleInputEmail1"  aria-describedby="emailHelp" required  value="<?php echo isset($_SESSION['form_data']['Lee_Customer_email']) ? $_SESSION['form_data']['Lee_Customer_email'] : ''; ?>">
+                  <div style="color: red; font-size: 15px; font-weight: 500; margin-top: 10px;" id="email_error"></div>
                   
                </div>
                <!-- <div class="form-group">
@@ -629,39 +638,94 @@ if((user_ph.length == 0)){
             }
         });
     }
+    var emailTypingTimer;
+    var $emailInput = $('#exampleInputEmail1');
+    var isEmailDuplicate = false;
+
+    $emailInput.on('keyup', function() {
+        clearTimeout(emailTypingTimer);
+        emailTypingTimer = setTimeout(function() {
+            email_uni($emailInput.val().trim());
+        }, doneTypingInterval);
+    });
+
+    $emailInput.on('keydown', function() {
+        clearTimeout(emailTypingTimer);
+    });
+
+    $emailInput.on('blur', function() {
+        email_uni($emailInput.val().trim());
+    });
+
+    function email_uni(email, callback) {
+        if (!email) {
+            isEmailDuplicate = false;
+            $('#email_error').html('');
+            if (typeof callback === 'function') callback(false);
+            return;
+        }
+        $.ajax({
+            type: "POST",
+            url: 'check_email.php',
+            data: { email: email },
+            success: function(data) {
+                if (data.trim() == '1') {
+                    isEmailDuplicate = true;
+                    $('#email_error').html("Email ID Already Registered");
+                    if (typeof callback === 'function') callback(true);
+                } else {
+                    isEmailDuplicate = false;
+                    $('#email_error').html("");
+                    if (typeof callback === 'function') callback(false);
+                }
+            }
+        });
+    }
+
     $('#registrationForm').on('submit', function (e) {
                 // Prevent form submission initially
                 e.preventDefault(); // Prevent form submission
 
 
-                var email = $('#exampleInputEmail1').val();
+                var email = $('#exampleInputEmail1').val().trim();
                 var phone = $('#user_ph').val();
 
-                // SweetAlert confirmation
-                Swal.fire({
-                    title: 'Please confirm the below details:',
-                    html: `
-                           <strong>Email ID:</strong> <br>${email}<br> <br>
-                           <strong>Mobile Number:</strong> <br>${phone}`,                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, submit it!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                     var submitButton = $('<input>').attr({
-                    type: 'hidden',
-                    name: 'lee_account_registration',  // Same name as the button
-                    value: 'Create Account'            // You can set this to any appropriate value
-                });
-                $('#registrationForm').append(submitButton);
-
-                // Delay form submission to ensure SweetAlert closes
-                setTimeout(function() {
-                    // Submit the form programmatically
-                    $('#registrationForm')[0].submit();
-                }, 500); 
+                email_uni(email, function(isDup) {
+                    if (isDup || isEmailDuplicate) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Duplicate Email!',
+                            text: 'This Email ID is already registered. Please use a different email address.'
+                        });
+                        return;
                     }
+
+                    // SweetAlert confirmation
+                    Swal.fire({
+                        title: 'Please confirm the below details:',
+                        html: `
+                               <strong>Email ID:</strong> <br>${email}<br> <br>
+                               <strong>Mobile Number:</strong> <br>${phone}`,                    icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, submit it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                         var submitButton = $('<input>').attr({
+                        type: 'hidden',
+                        name: 'lee_account_registration',  // Same name as the button
+                        value: 'Create Account'            // You can set this to any appropriate value
+                    });
+                    $('#registrationForm').append(submitButton);
+
+                    // Delay form submission to ensure SweetAlert closes
+                    setTimeout(function() {
+                        // Submit the form programmatically
+                        $('#registrationForm')[0].submit();
+                    }, 500); 
+                        }
+                    });
                 });
             });
 

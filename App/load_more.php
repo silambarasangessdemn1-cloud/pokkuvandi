@@ -19,8 +19,8 @@ $offset = ($page - 1) * $limit;
 
 $conditions = [
   "status = '1'",
-  "disable_status = '0'",
-  "delete_approval_status = '0'",
+  "COALESCE(disable_status, '0') = '0'",
+  "COALESCE(delete_approval_status, '0') = '0'",
   "expiry_date >= '$current_date'"
 ];
 

@@ -238,7 +238,7 @@ input:checked + .slider:before {
                      date_default_timezone_set('Asia/Kolkata'); 
                      $current_Date=date('Y-m-d');
                             $i=0;
-                            $or="SELECT * FROM `create_post` where phone_no='$session__phone' and delete_id='0' and `expiry_date` <= '$current_Date'  Order by post_id DESC ";
+                            $or="SELECT * FROM `create_post` where phone_no='$session__phone' and delete_id='0' and `expiry_date` IS NOT NULL and `expiry_date` != '0000-00-00' and `expiry_date` < '$current_Date'  Order by post_id DESC ";
                             $maincate3=mysqli_query($config,$or);             
                             while($mac3=mysqli_fetch_object($maincate3))
                             {                   

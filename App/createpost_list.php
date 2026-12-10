@@ -317,7 +317,8 @@ input:checked + .slider:before {
 
 
                                $expiry_date_new=$mac3->expiry_date;
-                               $expiry_date = date("d-m-Y", strtotime($expiry_date_new));
+                               $has_valid_expiry = (!empty($expiry_date_new) && $expiry_date_new !== '0000-00-00');
+                               $expiry_date = $has_valid_expiry ? date("d-m-Y", strtotime($expiry_date_new)) : 'N/A';
 
                                $net_amount=$mac3->net_amount;
                                $net_amount=$mac3->net_amount;
@@ -385,9 +386,7 @@ input:checked + .slider:before {
                             <br><br>
                             <?php if ($mac3->status == 1): ?>
   <?php
-    $expiry_date_obj = new DateTime($mac3->expiry_date);
-    $current_date = new DateTime();
-    $is_live = ($expiry_date_obj >= $current_date);
+    $is_live = $has_valid_expiry && (date('Y-m-d', strtotime($mac3->expiry_date)) >= $current_Date);
     $status_text = $is_live ? 'Live' : 'Expired';
     $status_color = $is_live ? 'green' : 'red';
   ?>
@@ -455,12 +454,6 @@ input:checked + .slider:before {
                           <span style="font-weight: 600;" >Package Expiry : <?php echo $expiry_date ;?></span><br>
                           <span style="font-weight: 600;" >Category : <?php echo $Sub_Category_Name ;?></span><br>
                           <span><?php echo $stateor_34->name;?>,<?php echo $mac3_->dir_city_name;?>,<?php echo $area3__->dir_area_name;	?>,<br><?php 	?></span><br>
-
-                          
-<?php 
-$expiry_date_obj = new DateTime($expiry_date); // Replace this with your expiry date
-$current_Date = new DateTime();
-?>
 
                         </div>
                     </div>

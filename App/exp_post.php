@@ -175,9 +175,13 @@ while($mac__=mysqli_fetch_object($maincate__))
   $post_addon = date("d-m-Y", strtotime($post_addon_)); 
 
      $exp_date = $mac__->expiry_date;
+     if (empty($exp_date) || $exp_date === '0000-00-00') {
+         continue;
+     }
      $exp_date___ = date("d-m-Y", strtotime($exp_date)); 
 
     $post_id  = $mac__->post_id ;
+   date_default_timezone_set('Asia/Kolkata');
    $current_Date=date('Y-m-d');
 
     $package_days = 10;    
