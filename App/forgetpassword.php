@@ -7,10 +7,21 @@ $is_ajax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTT
 
 if(isset($_POST['login_submit']))
 {
-    $input_email = trim($_POST['lee_mobile_number']);
+    $input_email = isset($_POST['lee_email']) ? trim($_POST['lee_email']) : (isset($_POST['lee_mobile_number']) ? trim($_POST['lee_mobile_number']) : '');
+    $input_phone = isset($_POST['lee_phone_number']) ? trim($_POST['lee_phone_number']) : '';
     $safe_email = mysqli_real_escape_string($config, $input_email);
- 
-    $result22 = mysqli_query($config, "SELECT * FROM customer_master WHERE Customer_Mail_id='$safe_email' LIMIT 1");	
+    $safe_phone = mysqli_real_escape_string($config, $input_phone);
+
+    if ($input_email === '' || $input_phone === '') {
+        if ($is_ajax) {
+            header('Content-Type: application/json');
+            echo json_encode(['status' => 'error', 'message' => 'Please enter both Email ID and Phone Number.']);
+            exit;
+        } else {
+            echo "<script>alert('Please enter both Email ID and Phone Number.');</script>";
+        }
+    } else {
+    $result22 = mysqli_query($config, "SELECT * FROM customer_master WHERE Customer_Phone_No='$safe_phone' AND LOWER(TRIM(Customer_Mail_id))=LOWER('$safe_email') LIMIT 1");	
     $user = mysqli_fetch_array($result22);
 
     if($user){
@@ -110,11 +121,12 @@ if(isset($_POST['login_submit']))
     } else {
         if ($is_ajax) {
             header('Content-Type: application/json');
-            echo json_encode(['status' => 'error', 'message' => 'Email ID is not registered in our system.']);
+            echo json_encode(['status' => 'error', 'message' => 'Email ID and Phone Number do not match any registered account.']);
             exit;
         } else {
-            echo "<script>alert('Email Not Valid');</script>";
+            echo "<script>alert('Email ID and Phone Number do not match any registered account.');</script>";
         }
+    }
     }
 }
 ?>	 
@@ -250,7 +262,11 @@ if($namestatus == 1)
 		   <form action="forgetpassword.php" method="post">
                <div class="form-group">
                   <label for="exampleInputEmail1">Email</label>
-                  <input placeholder="Enter Your Register Email" type="email" required class="form-control" name="lee_mobile_number" id="exampleInputEmail1" >
+                  <input placeholder="Enter Your Registered Email" type="email" required class="form-control" name="lee_email" id="exampleInputEmail1" >
+               </div>
+               <div class="form-group">
+                  <label for="exampleInputPhone1">Phone Number</label>
+                  <input placeholder="Enter Your Registered Phone Number" type="tel" pattern="[0-9]{10}" maxlength="10" required class="form-control" name="lee_phone_number" id="exampleInputPhone1" title="Please enter 10 digit mobile number" >
                </div> 
 			  
             
