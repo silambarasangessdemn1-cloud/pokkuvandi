@@ -535,6 +535,9 @@ if (!$hideContactNumber) {
         
         $status_class = 'btn-success';  // Active - Green button
         $status_text = 'Active';
+    } elseif ($mac__->trip_status == 'pending') {
+        $status_class = 'btn-warning';
+        $status_text = 'Pending';
     } elseif ($mac__->trip_status == 'completed') {
        
         $status_class = 'btn-success'; 

@@ -434,8 +434,8 @@ if ($state) {
 // If a trip status is selected, add the filter for trip_status
 if ($trip_status) {
     if ($trip_status == 'active') {
-        // If the trip_status is 'active', we also treat null as 'active'
-        $or__ .= " AND (trip_status IS NULL OR trip_status = 'active')";
+        // If the trip_status is 'active', we also treat null/empty/pending as 'active'
+        $or__ .= " AND (trip_status IS NULL OR trip_status = '' OR trip_status = 'active' OR trip_status = 'pending')";
     } else {
         // For other trip statuses like 'completed' or 'cancelled', filter normally
         $or__ .= " AND trip_status='" . $trip_status . "'";
@@ -592,6 +592,9 @@ $maincate__ = mysqli_query($config, $or__);
       // If status is null or update_status is 0, consider it Active
       $status_class = 'btn-success';  // Active - Green button
       $status_text = 'Active';
+  } elseif ($mac__->trip_status == 'pending') {
+      $status_class = 'btn-warning';
+      $status_text = 'Pending';
   } elseif ($mac__->trip_status == 'completed') {
       // If status is completed, consider it Completed
       $status_class = 'btn-success';  // Completed - Green button

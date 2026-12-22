@@ -252,7 +252,7 @@
                     <td>
                         <?php
                         $trip_status = $macate->trip_status;
-                        if ($trip_status === NULL) {
+                        if ($trip_status === NULL || $trip_status === '' || $trip_status == 'pending') {
                             echo '<span class="badge bg-warning text-dark">Pending</span>';
                         } elseif ($trip_status == 'completed') {
                             echo '<span class="badge bg-success">Completed</span>';

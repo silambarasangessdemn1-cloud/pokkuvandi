@@ -325,6 +325,7 @@ $from_date_time = date('Y-m-d H:i', strtotime("$from_date"));
         <label for="status">Trip Status</label>
         <select class="form-control" id="status" name="status" >
             <option value="">---SELECT---</option>
+            <option value="pending" <?php echo ($mac3_loader->trip_status == 'pending') ? 'selected' : ''; ?>>Pending</option>
             <option value="completed" <?php echo ($mac3_loader->trip_status == 'completed') ? 'selected' : ''; ?>>Completed</option>
             <option value="cancelled" <?php echo ($mac3_loader->trip_status == 'cancelled') ? 'selected' : ''; ?>>Cancelled</option>
         </select>

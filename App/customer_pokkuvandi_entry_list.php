@@ -395,6 +395,9 @@ if (!$hideContactNumber) {
         // If status is null or update_status is 0, consider it Active
         $status_class = 'btn-success';  // Active - Green button
         $status_text = 'Active';
+    } elseif ($macate3_cuss->trip_status == 'pending') {
+        $status_class = 'btn-warning';
+        $status_text = 'Pending';
     } elseif ($macate3_cuss->trip_status == 'completed') {
         // If status is completed, consider it Completed
         $status_class = 'btn-success';  // Completed - Green button
