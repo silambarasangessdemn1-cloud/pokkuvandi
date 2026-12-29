@@ -314,12 +314,12 @@ date_default_timezone_set('Asia/Kolkata');
 $current_Date = date('Y-m-d');
 
 // check if user has an active post
+$phone_cond = !empty($session__phone) ? " OR phone_no = '" . mysqli_real_escape_string($config, $session__phone) . "'" : "";
 $main_cate_post = mysqli_query($config, "
     SELECT * 
     FROM create_post 
-    WHERE customer_id = '$session_id' 
+    WHERE (customer_id = '$session_id'$phone_cond)
       AND status = '1'
-      AND (disable_status = '0' OR disable_status IS NULL OR disable_status = '')
       AND (delete_approval_status = '0' OR delete_approval_status IS NULL OR delete_approval_status = '')
       AND (delete_id = '0' OR delete_id IS NULL OR delete_id = '')
       AND expiry_date >= '$current_Date'
