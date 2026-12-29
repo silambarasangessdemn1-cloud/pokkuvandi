@@ -827,53 +827,18 @@ function more(id) {
 
 
 
-      document.addEventListener("DOMContentLoaded", function() {
-    var tickerItem = document.querySelector('.ticker_item');
-    var ticker = document.querySelector('.ticker');
-    
-    if (tickerItem && ticker) {
-        // Calculate duration based on content width and animation speed
-        var contentWidth = tickerItem.offsetWidth;
-        var animationSpeed = 30; // Speed of animation (in pixels per second)
-        var animationDuration = contentWidth / animationSpeed;
-
-        // Set the animation duration dynamically
-        ticker.style.animationDuration = animationDuration + 's';
-    }
-});
-
 document.addEventListener("DOMContentLoaded", function() {
-    var tickerItem = document.querySelector('.ticker_items');
-    var ticker = document.querySelector('.tickers');
-    
-    if (tickerItem && ticker) {
-        // Calculate duration based on content width and animation speed
-        var contentWidth = tickerItem.offsetWidth;
-        var animationSpeed = 50; // Speed of animation (in pixels per second)
-        var animationDuration = contentWidth / animationSpeed;
-
-        // Set the animation duration dynamically
-        ticker.style.animationDuration = animationDuration + 's';
+    function setTickerSpeed(selector, pxPerSecond) {
+        var ticker = document.querySelector(selector);
+        if (!ticker) return;
+        var totalWidth = ticker.scrollWidth || ticker.offsetWidth;
+        var duration = Math.max(15, totalWidth / pxPerSecond);
+        ticker.style.webkitAnimationDuration = duration + 's';
+        ticker.style.animationDuration = duration + 's';
     }
-});
 
-
-
-
-
- document.addEventListener("DOMContentLoaded", function() {
-    var tickerItem = document.querySelector('.ticker_item');
-    var ticker = document.querySelector('.ticker');
-    
-    if (tickerItem && ticker) {
-        // Calculate duration based on content width and animation speed
-        var contentWidth = tickerItem.offsetWidth;
-        var animationSpeed = 30; // Speed of animation (in pixels per second)
-        var animationDuration = contentWidth / animationSpeed;
-
-        // Set the animation duration dynamically
-        ticker.style.animationDuration = animationDuration + 's';
-    }
+    setTickerSpeed('.ticker', 35);
+    setTickerSpeed('.tickers', 35);
 });
 </script>
 
