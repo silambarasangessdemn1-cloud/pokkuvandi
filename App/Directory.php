@@ -319,8 +319,9 @@ $main_cate_post = mysqli_query($config, "
     FROM create_post 
     WHERE customer_id = '$session_id' 
       AND status = '1'
-      AND disable_status = '0'
-      AND delete_approval_status = '0'
+      AND (disable_status = '0' OR disable_status IS NULL OR disable_status = '')
+      AND (delete_approval_status = '0' OR delete_approval_status IS NULL OR delete_approval_status = '')
+      AND (delete_id = '0' OR delete_id IS NULL OR delete_id = '')
       AND expiry_date >= '$current_Date'
 ");
 $macate_post = mysqli_fetch_object($main_cate_post);
