@@ -352,12 +352,13 @@ while($macate33=mysqli_fetch_object($main_cate33))
     <?php
 date_default_timezone_set('Asia/Kolkata');
 
+date_default_timezone_set('Asia/Kolkata');
 $today = date('Y-m-d');
 
 $or__ = "
     SELECT * 
     FROM customer_pokkuvandi_entry 
-    WHERE update_status = '0'
+    WHERE (update_status = '0' OR update_status IS NULL OR update_status = '')
       AND exp_date   >= '$today'
       AND from_date >= '$today'
     ORDER BY from_date DESC, cus_pokkuvandi_entry_id DESC

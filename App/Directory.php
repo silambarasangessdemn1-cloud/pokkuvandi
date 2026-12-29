@@ -336,7 +336,7 @@ if ($macate_post) {
         $main_cate3_cuss = mysqli_query($config, "
             SELECT * 
             FROM customer_pokkuvandi_entry 
-            WHERE update_status = '0'
+            WHERE (update_status = '0' OR update_status IS NULL OR update_status = '')
               AND exp_date   >= '$current_Date'
               AND from_date >= '$current_Date'
             ORDER BY cus_pokkuvandi_entry_id DESC
