@@ -478,13 +478,14 @@ $hideContactNumber = ($tripStatus == 'completed' || $tripStatus == 'cancelled');
 
 if (!$hideContactNumber) {
     // Assume logged-in user
-    $loggedInUserId = isset($prof_id) ? $prof_id : null;
+    date_default_timezone_set('Asia/Kolkata');
+    $loggedInUserId = !empty($prof_id) ? $prof_id : (!empty($session_id) ? $session_id : null);
     $today = date('Y-m-d');
     $canView = false;
 
     if ($loggedInUserId) {
         // Check if ANY vehicle of the driver is active and renewed (expiry_date >= today)
-        $vehicle_renew_query = mysqli_query($config, "SELECT expiry_date, post_id, category_id FROM create_post WHERE customer_id = '$loggedInUserId' AND status = '1' AND disable_status = '0' AND delete_approval_status = '0' AND expiry_date >= '$today' ORDER BY expiry_date DESC LIMIT 1");
+        $vehicle_renew_query = mysqli_query($config, "SELECT expiry_date, post_id, category_id FROM create_post WHERE customer_id = '$loggedInUserId' AND status = '1' AND (disable_status = '0' OR disable_status IS NULL OR disable_status = '') AND (delete_approval_status = '0' OR delete_approval_status IS NULL OR delete_approval_status = '') AND (delete_id = '0' OR delete_id IS NULL OR delete_id = '') AND expiry_date >= '$today' ORDER BY expiry_date DESC LIMIT 1");
         if ($vehicle_renew_query && mysqli_num_rows($vehicle_renew_query) > 0) {
             $user = mysqli_fetch_assoc($vehicle_renew_query);
             $canView = true;
