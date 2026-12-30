@@ -184,23 +184,61 @@ if($namestatus == 1)
 </div>
 
 <!-- Modal Structure -->
+<style>
+    #imageModal {
+        z-index: 10600 !important;
+        padding-top: max(calc(env(safe-area-inset-top, 0px) + 16px), 48px) !important;
+        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px) !important;
+    }
+    #imageModal .modal-dialog {
+        margin: 12px auto;
+    }
+    #imageModal .modal-body {
+        padding: 12px;
+        max-height: 62vh;
+        overflow-y: auto;
+    }
+    #imageModal #modalImage {
+        max-width: 100%;
+        max-height: 58vh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 12px;
+    }
+</style>
 <div class="modal fade" id="imageModal" tabindex="-1" role="dialog" aria-labelledby="imageModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="imageModalLabel"></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <h5 class="modal-title" id="imageModalLabel" style="font-size: 16px; font-weight: 600;"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeOfferModal()" style="font-size: 1.6rem; padding: 8px 12px; position: relative; z-index: 5;">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body text-center">
-                <img id="modalImage" src="" style="max-width: 100%; height: auto; border-radius: 15px;" alt="" />
+                <img id="modalImage" src="" alt="" />
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-danger px-4" data-dismiss="modal" onclick="closeOfferModal()">Close</button>
             </div>
         </div>
     </div>
 </div>
 
 <script>
+    function closeOfferModal() {
+        var $modal = $('#imageModal');
+        if ($modal.length && typeof $modal.modal === 'function') {
+            $modal.modal('hide');
+        }
+        setTimeout(function () {
+            $modal.removeClass('show').css('display', 'none').attr('aria-hidden', 'true');
+            $('body').removeClass('modal-open').css('padding-right', '');
+            $('.modal-backdrop').remove();
+        }, 150);
+    }
+
     // Handle dynamic modal content
     $(document).on('click', '[data-toggle="modal"]', function () {
         var offerName = $(this).data('offer-name');
