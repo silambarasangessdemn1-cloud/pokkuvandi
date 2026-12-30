@@ -1,8 +1,6 @@
-<?php include('../config/setup.php');?>
-
-
-<?php if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $offer_id = $_POST['offer_id'];
+<?php include('../config/setup.php');
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $offer_id = (int)$_POST['offer_id'];
     $offer_name = $config->real_escape_string($_POST['offer_name']);
 
     $update_sql = "UPDATE offers SET offer_name = '$offer_name'";
@@ -23,7 +21,8 @@
     $update_sql .= " WHERE offer_id = '$offer_id'";
 
     if ($config->query($update_sql) === TRUE) {
-       header('Location : offers_page.php');
+        header('Location: offers_page.php');
+        exit;
     } else {
         echo "Error: " . $update_sql . "<br>" . $config->error;
     }
