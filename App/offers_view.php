@@ -172,9 +172,9 @@ if($namestatus == 1)
                 <a href="javascript:void(0);" data-toggle="modal" data-target="#imageModal" 
                    data-offer-name="<?php echo htmlspecialchars($mac3->offer_name); ?>" 
                    data-image-url="<?php echo '../Admin/Main/' . htmlspecialchars($mac3->image_url); ?>">
-                    <div style="border: 5px solid green; border-radius: 15px;">
+                    <div style="border: 5px solid green; border-radius: 15px; overflow: hidden; background: #fff;">
                         <img src="<?php echo '../Admin/Main/' . htmlspecialchars($mac3->image_url); ?>" 
-                             style="height: 158px; width: 100%; border-radius: 9px; margin-bottom: -5px; background: silver; object-fit: cover;" 
+                             style="width: 100%; height: auto; max-height: 520px; object-fit: contain; display: block; border-radius: 9px; background: #fff;" 
                              alt="<?php echo htmlspecialchars($mac3->offer_name); ?>" />
                     </div>
                 </a>
